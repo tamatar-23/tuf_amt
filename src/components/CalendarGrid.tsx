@@ -1,17 +1,18 @@
 "use client"
 
-import React from "react"
+import React, { useEffect, useState } from "react"
 import { useCalendar } from "./CalendarContext"
 import { 
   startOfMonth, endOfMonth, startOfWeek, endOfWeek, 
   eachDayOfInterval, format, isSameMonth, isSameDay, 
-  isToday, isBefore, isAfter, isWithinInterval
+  isToday, isBefore, isAfter, isWithinInterval, addDays, subDays 
 } from "date-fns"
 import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
 
 export function CalendarGrid() {
-  const { currentMonth, selection, handleDayClick, hoveredDay, setHoveredDay } = useCalendar()
+  const { currentMonth, direction, selection, anchorDate, handleDayClick, hoveredDay, setHoveredDay } = useCalendar()
+  const [isShiftDown, setIsShiftDown] = useState(false)
 
   const monthStart = startOfMonth(currentMonth)
   const monthEnd = endOfMonth(monthStart)
@@ -25,39 +26,67 @@ export function CalendarGrid() {
 
   const weekDays = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
 
-  // Helper to determine if a day is within the active selection range (including hover)
+  // Track Shift Key globally so hover highlight responds instantly
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      setIsShiftDown(e.shiftKey)
+    }
+    window.addEventListener("keydown", handleKey)
+    window.addEventListener("keyup", handleKey)
+    window.addEventListener("blur", () => setIsShiftDown(false))
+    return () => {
+      window.removeEventListener("keydown", handleKey)
+      window.removeEventListener("keyup", handleKey)
+      window.removeEventListener("blur", () => setIsShiftDown(false))
+    }
+  }, [])
+
   const isSelected = (day: Date) => {
-    if (selection.start && selection.end) {
+    // 1. Solid Range Selection (When not actively shifting / overwrites hover organically)
+    if (selection.start && selection.end && !isSameDay(selection.start, selection.end)) {
+      if (isBefore(selection.end, selection.start)) {
+         return isWithinInterval(day, { start: selection.end, end: selection.start })
+      }
       return isWithinInterval(day, { start: selection.start, end: selection.end })
     }
-    if (selection.start && hoveredDay) {
-      const start = isBefore(selection.start, hoveredDay) ? selection.start : hoveredDay
-      const end = isAfter(selection.start, hoveredDay) ? selection.start : hoveredDay
+    // 2. Active Shifting Hover
+    if (anchorDate && hoveredDay && isShiftDown && !isSameDay(anchorDate, hoveredDay)) {
+      const start = isBefore(anchorDate, hoveredDay) ? anchorDate : hoveredDay
+      const end = isAfter(anchorDate, hoveredDay) ? anchorDate : hoveredDay
       return isWithinInterval(day, { start, end })
     }
     return false
   }
 
-  // Animation variants
   const variants = {
-    enter: (direction: number) => ({
-      x: direction > 0 ? 100 : -100,
-      opacity: 0
-    }),
-    center: {
-      zIndex: 1,
-      x: 0,
-      opacity: 1
-    },
-    exit: (direction: number) => ({
-      zIndex: 0,
-      x: direction < 0 ? 100 : -100,
-      opacity: 0
-    })
+    enter: { scale: 0.95, opacity: 0 },
+    center: { scale: 1, opacity: 1 },
+    exit: { scale: 1.05, opacity: 0 }
   }
 
-  // We could use a piece of state to track direction for framer-motion slide in, 
-  // but let's keep it simple with just an AnimatePresence on the month key.
+  // Keyboard navigation for selection
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (document.activeElement?.tagName === "TEXTAREA" || document.activeElement?.tagName === "INPUT") return;
+      
+      const referenceDate = selection.end || selection.start || currentMonth;
+      let nextDate: Date | null = null;
+      
+      if (e.key === "ArrowRight") nextDate = addDays(referenceDate, 1)
+      if (e.key === "ArrowLeft") nextDate = subDays(referenceDate, 1)
+      if (e.key === "ArrowDown") nextDate = addDays(referenceDate, 7)
+      if (e.key === "ArrowUp") nextDate = subDays(referenceDate, 7)
+
+      if (nextDate) {
+        e.preventDefault();
+        // Execute a single click for the new date and carry shift state implicitly!
+        handleDayClick(nextDate, e.shiftKey)
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [selection, currentMonth, handleDayClick])
 
   return (
     <div className="w-full flex-1 pt-6 px-4 pb-4 md:px-8">
@@ -74,23 +103,33 @@ export function CalendarGrid() {
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div
           key={currentMonth.toString()}
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 1.05 }}
-          transition={{ duration: 0.3 }}
-          className="grid grid-cols-7 gap-y-2 gap-x-1 sm:gap-y-4"
+          variants={variants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ duration: 0.3, ease: "easeInOut" }}
+          className="grid grid-cols-7 gap-y-2 gap-x-1 sm:gap-y-4 origin-center"
         >
           {days.map((day, idx) => {
             const isCurrentMonth = isSameMonth(day, monthStart)
-            const isStart = selection.start ? isSameDay(day, selection.start) : false
-            const isEnd = selection.end ? isSameDay(day, selection.end) : false
+            
+            // Re-derive endpoints accurately for visual rounds
+            let effectiveStart = selection.start;
+            let effectiveEnd = selection.end;
+
+            if (anchorDate && hoveredDay && isShiftDown) {
+              effectiveStart = isBefore(anchorDate, hoveredDay) ? anchorDate : hoveredDay
+              effectiveEnd = isAfter(anchorDate, hoveredDay) ? anchorDate : hoveredDay
+            } else if (selection.start && selection.end) {
+              effectiveStart = isBefore(selection.start, selection.end) ? selection.start : selection.end
+              effectiveEnd = isAfter(selection.start, selection.end) ? selection.start : selection.end
+            }
+
+            const isStart = effectiveStart ? isSameDay(day, effectiveStart) : false
+            const isEnd = effectiveEnd ? isSameDay(day, effectiveEnd) : false
             const isDayHovered = hoveredDay ? isSameDay(day, hoveredDay) : false
             const selected = isSelected(day)
             
-            // Is it the very first or last element conceptually in the selection?
-            const isSelectionStartEdge = isStart
-            const isSelectionEndEdge = isEnd || (selection.start && !selection.end && hoveredDay && isDayHovered && isAfter(hoveredDay, selection.start))
-
             return (
               <div 
                 key={day.toISOString()} 
@@ -103,26 +142,24 @@ export function CalendarGrid() {
                 {/* Selection Background */}
                 {selected && (
                   <div className={cn(
-                    "absolute inset-0 bg-[var(--vscode-accent)]/20",
+                    "absolute inset-0 bg-[var(--dynamic-accent)] opacity-20",
                     isStart ? "rounded-l-full" : "",
                     isEnd ? "rounded-r-full" : "",
-                    (!selection.end && hoveredDay && selection.start && isDayHovered && isSameDay(day, hoveredDay) && isAfter(hoveredDay, selection.start)) ? "rounded-r-full" : "",
-                    (!selection.end && hoveredDay && selection.start && isDayHovered && isSameDay(day, hoveredDay) && isBefore(hoveredDay, selection.start)) ? "rounded-l-full" : "",
                   )} />
                 )}
 
                 {/* Day Circle/Button */}
                 <button
                   type="button"
-                  onClick={() => handleDayClick(day)}
+                  onClick={(e) => handleDayClick(day, e.shiftKey)}
                   className={cn(
                     "relative z-10 w-10 h-10 flex items-center justify-center rounded-full text-sm transition-colors",
-                    !isCurrentMonth && "text-[#4d4d4d]",
-                    isCurrentMonth && !isStart && !isEnd && !isToday(day) && "text-[var(--vscode-text)] hover:bg-[#37373d]",
-                    isToday(day) && !isStart && !isEnd && "text-[var(--vscode-accent)] font-bold bg-[var(--vscode-accent)]/10",
-                    (isStart || isEnd) && "bg-[var(--vscode-accent)] text-white font-semibold shadow-md hover:bg-[var(--vscode-accent-hover)]",
-                    // When selecting range, hovering logic
-                    selection.start && !selection.end && isDayHovered && !isStart && "bg-[var(--vscode-accent)]/80 text-white"
+                    !isCurrentMonth && "text-[var(--vscode-text-muted)] opacity-50",
+                    isCurrentMonth && !isStart && !isEnd && !isToday(day) && "text-[var(--vscode-text)] hover:bg-[var(--vscode-border)]",
+                    isToday(day) && !isStart && !isEnd && "text-[var(--dynamic-accent)] font-bold bg-[var(--dynamic-accent)]/10",
+                    (isStart || isEnd) && "bg-[var(--dynamic-accent)] text-white font-semibold shadow-md",
+                    // When shifting, preview single hovering style optionally
+                    (!selected && isShiftDown && isDayHovered) && "bg-[var(--dynamic-accent)]/50 text-white"
                   )}
                 >
                   {format(day, 'd')}

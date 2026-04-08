@@ -11,7 +11,7 @@ export function CalendarHeader() {
   return (
     <div className="flex items-center justify-between px-6 py-4 md:px-8 md:py-6 border-b border-[var(--vscode-border)]">
       <div className="flex flex-col">
-        <h2 className="text-3xl font-light text-[var(--vscode-text)] tracking-tight">
+        <h2 className="text-3xl font-heading font-semibold text-[var(--vscode-text)] tracking-normal">
           {format(currentMonth, 'MMMM')}
         </h2>
         <span className="text-[var(--vscode-accent)] font-semibold tracking-widest text-sm">

@@ -1,25 +1,93 @@
 @import "tailwindcss";
 
 :root {
-  --background: #1e1e1e;
-  --foreground: #cccccc;
-  --vscode-editor: #1e1e1e;
-  --vscode-sidebar: #252526;
-  --vscode-border: #333333;
-  --vscode-accent: #007acc;
-  --vscode-accent-hover: #005f9e;
-  --vscode-text-muted: #858585;
+  --background: #f8fafc; /* Very light slate */
+  --foreground: #0f172a; /* Slate 900 */
+  --vscode-editor: #ffffff;
+  --vscode-sidebar: #f1f5f9;
+  --vscode-border: #e2e8f0;
+  --vscode-accent: #0f172a; 
+  --vscode-accent-hover: #334155;
+  --vscode-text: #0f172a;
+  --vscode-text-muted: #64748b;
+  
+  /* Fallback dynamic accent extracted from hero image */
+  --dynamic-accent: var(--vscode-accent);
+  --dynamic-accent-hover: var(--vscode-accent-hover);
+  
+  --font-inter: "Inter", sans-serif;
+  --font-outfit: "Outfit", sans-serif;
+}
+
+.dark {
+  --background: #09090b; /* Zinc 950 */
+  --foreground: #fafafa;
+  --vscode-editor: #18181b; /* Zinc 900 */
+  --vscode-sidebar: #09090b; /* Zinc 950 */
+  --vscode-border: #27272a; /* Zinc 800 */
+  --vscode-accent: #fafafa; 
+  --vscode-accent-hover: #d4d4d8; /* Zinc 300 */
+  --vscode-text: #fafafa;
+  --vscode-text-muted: #a1a1aa; /* Zinc 400 */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-outfit);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  transition: background 0s, color 0s;
+}
+
+/* View Transition Spread Animation Support */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-group(root) {
+  animation: none;
+  z-index: 9999; /* Ensure transition covers everything */
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+.dark::view-transition-old(root) {
+  z-index: 9999;
+}
+.dark::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* Animated Shader Background */
+.shader-bg {
+  background: 
+    radial-gradient(ellipse at top left, rgba(56, 189, 248, 0.4) 0%, transparent 60%),
+    radial-gradient(ellipse at bottom right, rgba(168, 85, 247, 0.4) 0%, transparent 60%),
+    radial-gradient(ellipse at center, rgba(34, 211, 238, 0.2) 0%, transparent 60%);
+  filter: blur(80px);
+  animation: blob-bounce 15s infinite alternate ease-in-out;
+}
+
+.dark .shader-bg {
+  background: 
+    radial-gradient(ellipse at top left, rgba(30, 58, 138, 0.5) 0%, transparent 50%),
+    radial-gradient(ellipse at bottom right, rgba(88, 28, 135, 0.5) 0%, transparent 50%),
+    radial-gradient(ellipse at center, rgba(17, 24, 39, 0.8) 0%, transparent 50%);
+}
+
+@keyframes blob-bounce {
+  0% { transform: scale(1) translate(0, 0); }
+  33% { transform: scale(1.1) translate(3%, -3%); }
+  66% { transform: scale(0.9) translate(-3%, 3%); }
+  100% { transform: scale(1.05) translate(2%, 2%); }
 }

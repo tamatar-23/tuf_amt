@@ -1,7 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useState, useEffect } from "react"
-import { addMonths, subMonths, isSameDay, isAfter, isBefore } from "date-fns"
+import { addMonths, subMonths, isBefore } from "date-fns"
 
 export type SelectionInfo = {
   start: Date | null;
@@ -9,16 +9,18 @@ export type SelectionInfo = {
 }
 
 export type NotesData = {
-  [key: string]: string; // key could be month 'yyyy-MM' or date range 'yyyy-MM-dd_yyyy-MM-dd'
+  [key: string]: string;
 }
 
 interface CalendarContextType {
   currentMonth: Date;
   nextMonth: () => void;
   prevMonth: () => void;
+  direction: number;
   selection: SelectionInfo;
   setSelection: (sel: SelectionInfo) => void;
-  handleDayClick: (day: Date) => void;
+  handleDayClick: (day: Date, isShiftKey?: boolean) => void;
+  anchorDate: Date | null;
   hoveredDay: Date | null;
   setHoveredDay: (day: Date | null) => void;
   notes: NotesData;
@@ -29,11 +31,16 @@ const CalendarContext = createContext<CalendarContextType | undefined>(undefined
 
 export function CalendarProvider({ children }: { children: React.ReactNode }) {
   const [currentMonth, setCurrentMonth] = useState(new Date())
+  const [direction, setDirection] = useState(0)
+  
+  // Selection and Anchor State
   const [selection, setSelection] = useState<SelectionInfo>({ start: null, end: null })
+  const [anchorDate, setAnchorDate] = useState<Date | null>(null)
+  
   const [hoveredDay, setHoveredDay] = useState<Date | null>(null)
   const [notes, setNotes] = useState<NotesData>({})
 
-  // Load notes from local storage on mount
+  // Load notes
   useEffect(() => {
     const savedNotes = localStorage.getItem("wall-calendar-notes")
     if (savedNotes) {
@@ -45,27 +52,33 @@ export function CalendarProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  // Save notes to local storage
+  // Save notes
   useEffect(() => {
     localStorage.setItem("wall-calendar-notes", JSON.stringify(notes))
   }, [notes])
 
-  const nextMonth = () => setCurrentMonth(prev => addMonths(prev, 1))
-  const prevMonth = () => setCurrentMonth(prev => subMonths(prev, 1))
+  const nextMonth = () => {
+    setDirection(1)
+    setCurrentMonth(prev => addMonths(prev, 1))
+  }
+  
+  const prevMonth = () => {
+    setDirection(-1)
+    setCurrentMonth(prev => subMonths(prev, 1))
+  }
 
-  const handleDayClick = (day: Date) => {
-    // Selection logic
-    if (!selection.start || (selection.start && selection.end)) {
-      // Start new selection
-      setSelection({ start: day, end: null })
+  const handleDayClick = (day: Date, isShiftKey: boolean = false) => {
+    if (isShiftKey && anchorDate) {
+       // Range mode initiated via Shift relative to anchor
+       if (isBefore(day, anchorDate)) {
+          setSelection({ start: day, end: anchorDate })
+       } else {
+          setSelection({ start: anchorDate, end: day })
+       }
     } else {
-      // Complete selection
-      if (isBefore(day, selection.start)) {
-        // If selected day is before start, it becomes the new start
-        setSelection({ start: day, end: selection.start })
-      } else {
-        setSelection({ start: selection.start, end: day })
-      }
+       // Pure single click: instantly select single date, reset anchor
+       setAnchorDate(day)
+       setSelection({ start: day, end: null })
     }
   }
 
@@ -75,8 +88,8 @@ export function CalendarProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <CalendarContext.Provider value={{
-      currentMonth, nextMonth, prevMonth,
-      selection, setSelection, handleDayClick,
+      currentMonth, nextMonth, prevMonth, direction,
+      selection, setSelection, handleDayClick, anchorDate,
       hoveredDay, setHoveredDay,
       notes, updateNote
     }}>
