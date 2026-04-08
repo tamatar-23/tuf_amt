@@ -1,48 +1,49 @@
 # Video Demonstration Script: Interactive Wall Calendar
 
-**Approximate Duration**: 1.5 - 2 Minutes
-**Format**: Screen Recording (Loom/YouTube) with voiceover (or text overlays).
+**Approximate Duration**: 2 - 2.5 Minutes
+**Format**: Screen Recording with voiceover (or professional text overlays).
+**Tone**: Professional, technical, and comprehensive.
 
 ---
 
-### Segment 1: Introduction & Aesthetic Overview (0:00 - 0:25)
+### Segment 1: Introduction (0:00 - 0:25)
 
-**Visual**: Start recording full-screen on the desktop version. Ensure the window is wide enough to show the split side-by-side layout (Notes on left, Image + Calendar on right). Idle on the screen for a moment to let the viewer absorb the visual.
-
-**Audio/Voiceover**: 
-"Hello! Today I'm walking through my implementation of the Interactive Wall Calendar component. The goal here was to bridge the tactile feel of a physical wall calendar with modern web functionality. The entire component is built on top of Next.js 14 using the App Router, with styling driven by Tailwind CSS and animations handled by Framer Motion. 
-
-Visually, I decided to take creative liberty with the theming. Everything is meticulously styled using the classic Default Dark+ color palette from VS Code, giving it a premium, developer-centric aesthetic."
-
-### Segment 2: Core Calendar Navigation (0:25 - 0:45)
-
-**Visual**: Click the 'Next Month' arrows a few times. Point out how the hero image instantly changes to map to that specific month via a randomized seed from `picsum.photos`, keeping the visual anchor fresh. Watch the Framer Motion layout shift.
+**Visual**: Start recording full-screen. Display the calendar interface, highlighting the clean typography, the dynamically loaded hero image, and the integrated notes panel on the left. Briefly move the cursor to demonstrate the live environment.
 
 **Audio/Voiceover**: 
-"At the top of the timeline, we have our prominent hero image. As we click through the months using the navigation arrows, you'll see two things: First, the grid smoothly animates between states thanks to Framer Motion. Second, the hero image dynamically fetches a fresh asset specific to the chosen month ensuring the design doesn't feel stagnant."
+"Hello, and welcome to this demonstration of the Interactive Wall Calendar. The objective of this project was to rebuild the classic wall calendar into a highly interactive, modern web component. Architected entirely on Next.js 14 and utilizing Framer Motion for animations, the application prioritizes a seamless user experience, robust state management, and a highly polished UI."
 
-### Segment 3: Range Selection feature (0:45 - 1:10)
+### Segment 2: Dynamic Theming & Color Extraction (0:25 - 0:55)
 
-**Visual**: Mouse over the days inside the grid. Show the subtle hover effect. Click on the 4th of the month. Then slowly drag/move your mouse down to the 14th without clicking. Show the semi-transparent highlight trail mapping the trajectory. Finally, click on the 14th to lock the selection.
-
-**Audio/Voiceover**: 
-"Moving into interaction: the calendar supports dynamic date-range selection. By clicking a start date, the complex `date-fns` logic begins tracing your cursor, providing real-time visual feedback of the days spanning your selection. Clicking again definitively locks the end date. The state logic recalculates edges rapidly to ensure the UI feels snappy and responsive."
-
-### Segment 4: Integrated Notes Logic (1:10 - 1:30)
-
-**Visual**: Highlight the notes panel on the left sidebar. Type a quick arbitrary memo like "Design review week". Then, click back into the calendar grid on a *single* new day—notice the Notes panel resets. Type something else here. Refresh the entire page to show the notes don't disappear.
+**Visual**: Click the Theme Toggle button. Demonstrate the fluid CSS gradient view transition shifting the application between light and dark modes. Next, navigate to the following month. Emphasize the new hero image loading, and highlight how the active selection colors automatically adapt to match the new image's palette.
 
 **Audio/Voiceover**: 
-"On the left, we have the integrated notes panel. This isn't just a global notepad. The context here binds natively to whatever range you currently have selected inside the context state—meaning you can write memos for an entire month, or scope them uniquely down to a specific date interval. To keep the project heavily frontend-focused, all of this state is serialized directly to your browser's Local Storage, surviving un-intended refreshes."
+"A major focus was placed on the design system. The application features a native View Transitions API implementation for fluid light and dark mode toggling. Furthermore, as we navigate between months, the application fetches a new hero image context. Using automated color extraction, the calendar dynamically calculates and applies dominant colors from the current photograph to tint the active UI elements, ensuring a cohesive layout."
 
-### Segment 5: Mobile Responsiveness (1:30 - 1:50)
+### Segment 3: Animations & Navigation (0:55 - 1:15)
 
-**Visual**: Open the browser's developer tools and toggle "Device Toolbar" to shrink the viewport down to an iPhone/mobile size. Scroll cleanly from the top (Hero Image), through the calendar grid, down to the Notes section at the bottom.
-
-**Audio/Voiceover**: 
-"Finally, focusing on responsiveness. The spatial arrangement of a wall calendar isn't ideal for vertical phone screens. By leveraging CSS grid layouts and flex boundaries, the desktop's side-by-side view gracefully collapses under mobile constraints. The hero image and calendar stack seamlessly on top, while the notes panel shifts to the bottom, ensuring the application remains totally functional and incredibly touch-friendly regardless of the device you are holding."
-
-**Visual**: Give a quick scrub of the calendar grid one last time on mobile to show touch-friendly button sizes, then end recording.
+**Visual**: Navigate through several months sequentially. Display the smooth 3D flipping and dissolve-pop transitions updating the calendar grid.
 
 **Audio/Voiceover**: 
-"Thank you for reviewing the project. The source code and README are attached in the submission!"
+"Navigation is designed to feel native and responsive. By leveraging Framer Motion, transitions between months utilize hardware-accelerated 3D flip and dissolve animations. This ensures that visual updates to the grid are continuous and refined, completely avoiding abrupt layout shifts."
+
+### Segment 4: Advanced Range Selection & Keyboard Navigation (1:15 - 1:45)
+
+**Visual**: Click a specific date. Then, hold `Shift` and hover over a date later in the week to display the visual highlight trail. Click to finalize the range selection. Next, utilize the keyboard `Arrow Keys` to navigate the grid, followed by `Shift + Arrow Keys` to adjust the selection range without the mouse.
+
+**Audio/Voiceover**: 
+"Regarding interaction design, the calendar supports comprehensive date-range targeting. Selecting a start date and holding `Shift` provides immediate visual feedback, tracking your potential timeline before committing. Additionally, the component is highly accessible via keyboard controls. Users can navigate individual cells with arrow keys or accurately expand their selection range using `Shift` modifiers, ensuring an efficient, mouse-free experience."
+
+### Segment 5: Persistent Notes System (1:45 - 2:10)
+
+**Visual**: Input text into the Notes panel. Delete a portion of the text, then press `Cmd+Z` (or `Ctrl+Z`) to demonstrate the undo functionality. Finally, refresh the browser window to verify that the notes successfully persist.
+
+**Audio/Voiceover**: 
+"The application also features an integrated, context-aware notes system. Rather than providing a standard global text area, notes are strictly bound to your currently selected date or range. Memory state is serialized and saved instantly to Local Storage to prevent data loss. We have also engineered a custom history stack, granting full Undo and Redo capabilities so users can easily recover from unintended actions."
+
+### Segment 6: Responsive Design & Conclusion (2:10 - 2:30)
+
+**Visual**: Open the browser's Developer Tools and adjust the viewport to mobile dimensions. Scroll down through the vertically stacked layout to showcase the hero image, calendar grid, and note panel. Conclude the recording.
+
+**Audio/Voiceover**: 
+"Finally, the architecture is fully responsive. On smaller viewports, the desktop grid seamlessly collapses into a focused, touch-friendly structure, ensuring that the application remains fully functional across all devices. Thank you for your time, and please refer to the README and source code for further technical implementation details."
